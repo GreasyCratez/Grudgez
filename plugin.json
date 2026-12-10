@@ -1,0 +1,28 @@
+{
+  "name": "Grudgez",
+  "manufacturer": "GreasyCratez",
+  "version": "0.1.1",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "Grdz",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "GRUDGEZ",
+  "knobs": [
+    { "parameter": 1, "label": "Freq" },
+    { "parameter": 2, "label": "LPF" },
+    { "parameter": 3, "label": "Mix" }
+  ],
+  "shiftKnobs": [
+    { "parameter": 5, "label": "Range" },
+    { "parameter": 4, "label": "Wave" },
+    { "parameter": 8, "label": "Width" }
+  ],
+  "file32": "VST/grudgez-arm32.so",
+  "file64": "VST/grudgez-arm64.so",
+  "description": "A ring modulator: a four-quadrant multiplier between your signal and a sine / square oscillator (HI and LO ranges, SQ / SI), a low-pass on the modulated signal, MIX and VOLUME, plus MPC tempo sync, stereo width, bleedthrough, an expression idea (EXP), Self carrier, a filter-only mode and a BENT page of circuit bends.",
+  "author": "GreasyCratez",
+  "url": "",
+  "license": "MIT"
+}

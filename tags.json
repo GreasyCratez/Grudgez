@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "grudgez",
+  "kind": "effect",
+  "style": "modulation",
+  "family": "Mod",
+  "tags": [
+    "ring-mod",
+    "tremolo",
+    "bells",
+    "lo-fi",
+    "circuit-bent",
+    "pedal-style"
+  ],
+  "clap": [
+    "audio-effect",
+    "tremolo",
+    "filter",
+    "stereo"
+  ],
+  "vst3": "Fx|Modulation"
+}
