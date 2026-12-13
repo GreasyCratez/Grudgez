@@ -7,7 +7,7 @@
 // defaults / settings map / factory programs in src/grudge_map.h (shared with the tests). This file feeds the engine,
 // follows the MPC tempo and formats the values for the screen.
 //
-// Threads (the MoodRing 0.1.3 way): Grudgez never calls the host, never writes its own parameters and starts no
+// Threads (the MoodRing 0.1.3 way): Grudgez never calls the host (the exception: a short report after a preset pick, see gc_preset_report.h), never writes its own parameters and starts no
 // threads. prepare() / reset() can arrive on the UI thread while process() runs (host contract), so they only raise a
 // flag and the engine is reset at the start of the next block, on the audio thread. The footswitch LED is drawn by the
 // skin straight from the Engage parameter.
@@ -15,6 +15,7 @@
 // MIDI: the MPC gives effects no MIDI and the real pedal has none, so there is no MIDI code.
 
 #include "mpc_plugin.h"
+#include "gc_preset_report.h"   // the MPC's knobs follow a preset pick
 #include "grudge_engine.h"
 #include "grudge_map.h"
 #include "grudge_params.h"
@@ -162,7 +163,7 @@ private:
         i.name = "Grudgez";
         i.vendor = "GreasyCratez";
         i.uniqueId = MPC_FOURCC('G', 'r', 'd', 'z');   // == "uid" in plugin.json
-        i.version = 1000;
+        i.version = 1020;
         i.isInstrument = false;
         i.numInputs = 2;
         i.numOutputs = 2;
@@ -190,4 +191,4 @@ private:
     std::atomic<bool> resetPending_{ true };
 };
 
-MPC_PLUGIN_ENTRY(Grudgez)
+GC_PLUGIN_ENTRY(Grudgez)

@@ -4,7 +4,7 @@ A ring modulator for the Akai MPC, modelled on the Fairfield Circuitry Randy's R
 between your signal and a sine or square oscillator, a low-pass filter on the modulated signal only, MIX and VOLUME.
 Slow, it is a deep tremolo or a chopper; fast, it is bells, tuned intervals and robot-synth edges.
 
-**GreasyCratez - VST - Grudgez** · version 0.1.1 · uid `Grdz` · BENT GC-52 · effect (stereo in / out), MIT licence.
+**GreasyCratez - VST - Grudgez** · version 0.1.2 · uid `Grdz` · BENT GC-52 · effect (stereo in / out), MIT licence.
 
 **Status:** 0.1.1 (2026-12-10): skin only: the status LEDs glow when on and stay dark when off, so a footswitch's state reads at a glance (`tools/led_glow.py`). Built and tested offline 2026-12-10 (validator 0 errors / 0 warnings, host_sim PASS, Q-Links unchanged). Tested on the MPC Key 61 (MPC OS 3.10.1.12), 2026-12-10.
 
@@ -105,6 +105,7 @@ unity; square aliasing -76 dB at 2.4 kHz; sync divisions; EXP octave; mono at Wi
 
 ## Changes
 
+- 0.1.2 (2026-12-12): Picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
 - 0.1.1 (2026-12-10): first public release. Skin: status LEDs glow when on and stay dark when off.
 
 ## Contact
