@@ -1,5 +1,7 @@
 # Grudgez
 
+![Grudgez](docs/screenshots/grudgez.png)
+
 A ring modulator for the Akai MPC, modelled on the Fairfield Circuitry Randy's Revenge: a four-quadrant multiplier
 between your signal and a sine or square oscillator, a low-pass filter on the modulated signal only, MIX and VOLUME.
 Slow, it is a deep tremolo or a chopper; fast, it is bells, tuned intervals and robot-synth edges.
