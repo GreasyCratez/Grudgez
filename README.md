@@ -6,7 +6,7 @@ A ring modulator for the Akai MPC, modelled on the Fairfield Circuitry Randy's R
 between your signal and a sine or square oscillator, a low-pass filter on the modulated signal only, MIX and VOLUME.
 Slow, it is a deep tremolo or a chopper; fast, it is bells, tuned intervals and robot-synth edges.
 
-**GreasyCratez - VST - Grudgez** · version 0.2.0 · uid `Grdz` · BENT GC-52 · effect (stereo in / out), MIT licence.
+**GreasyCratez - VST - Grudgez** · version 0.2.1 · uid `Grdz` · BENT GC-52 · effect (stereo in / out), MIT licence.
 
 **Status:** 0.2.0 (2026-12-20): new skin only. The PEDAL page is now a 3D-rendered pedal with the Greasy.wtf mark, and the BENT page carries the Greasy.wtf mark too. Sound, parameters, Q-Links, presets and the MPC Sample knob mapping are unchanged from 0.1.2. Built and tested offline (validator 0 errors, host_sim PASS, preset report PASS) and tested on the MPC Key 61 (MPC OS 3.11.0.12), 2026-12-20 (`tested.json`). Not tried on a 64-bit (Gen2) MPC.
 
@@ -106,6 +106,7 @@ unity; square aliasing -76 dB at 2.4 kHz; sync divisions; EXP octave; mono at Wi
 
 ## Changes
 
+- 0.2.1 (2026-12-31): skin only: the pedal and the panel lie on a butcher-block desk. Sound, parameters, Q-Links unchanged.
 - 0.2.0 (2026-12-20): new 3D pedal skin on the PEDAL page and the Greasy.wtf mark on the PEDAL and BENT pages. Sound, parameters, Q-Links unchanged.
 - 0.1.2 (2026-12-12): Picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
 - 0.1.1 (2026-12-10): first public release. Skin: status LEDs glow when on and stay dark when off.

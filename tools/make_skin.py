@@ -10,6 +10,9 @@ product name of the real pedal anywhere: our mark, name and model code sit where
 have (tempo sync, stereo width, bleedthrough, the expression idea, the Self carrier, the filter-only mode) go on an
 outboard panel on the right, labelled as ours.
 
+0.2.1: the pedal and the deck lie on a butcher-block desk (tools/desk_wood.py, chassis/desk.png; handbook
+desk-and-margins.md): draw order desk, pedal plate, deck with its shadows and print.
+
 Two tabs (function keys):
   PEDAL   Q-Link column A = the knob strip (VOLUME, MIX, LPF), B = FREQ, C = SQ|SI, HI|LO, the footswitch,
           D = the outboard knobs (WIDTH, BLEED, EXP, EXP RANGE). The legends under SQ / SI / HI / LO are touch targets,
@@ -79,10 +82,20 @@ BG_TOP, BG_BOT = (38, 30, 26), (15, 12, 10)
 W, HT = 1280, 628
 SS = 4
 
-PED_Y, PED_H = 22, 596                                # the outboard panel's top and height
-OUT_X, OUT_W = 830, 440                               # the outboard panel
-
 CHASSIS = os.path.join(HERE, "chassis")
+
+MARGIN, GAP = 26, 22                                  # wood round the deck; wood between pedal and deck
+
+
+def _pedal_right():
+    """The pedal's right-most solid pixel on the screen, read off the plate."""
+    a = np.asarray(Image.open(os.path.join(CHASSIS, "pedal.png")).convert("RGBA"))[..., 3]
+    return int(np.where((a > 200).any(axis=0))[0].max())
+
+
+# the outboard panel: a sheet on the desk, right of the pedal; its left edge follows the framing in render_pedal.py
+OUT_X, PED_Y = _pedal_right() + GAP, MARGIN
+OUT_W, PED_H = W - MARGIN - OUT_X, HT - 2 * MARGIN
 with open(os.path.join(CHASSIS, "anchors.json"), encoding="utf-8") as _f:
     ANCH = json.load(_f)
 
@@ -93,21 +106,21 @@ def kc(name):
     return a_["c"], a_["ex"][0] - a_["c"][0]
 
 
-SMALL_S, BIG_S = 136, 232                           # film-strip cell sizes (pointer overshoots the rim)
+SMALL_S, BIG_S = 136, 220                           # film-strip cell sizes (pointer overshoots the rim)
 BIG_FRAMES = 80
 VAL_H = 22
 PW = 86                                             # value pill width
 KNOB_CELL = {"Level": ("Level", SMALL_S), "Mix": ("Mix", SMALL_S), "LPF": ("LPF", SMALL_S), "Freq": ("Freq", BIG_S)}
-FREQ_PILL_Y = 392                                   # the value pill under FREQ's stamped name (centre)
+FREQ_PILL_Y = 388                                   # the value pill under FREQ's stamped name (centre)
 TOG_W, TOG_HT = ANCH["toggles"]["Wave"]["patch"][2:]
-LEG_X = {"SQ": 596, "SI": 740, "HI": 603, "LO": 744}  # centres of the stamped legends on the plate
+LEG_X = {"SQ": 582, "SI": 719, "HI": 589, "LO": 723}  # centres of the stamped legends on the plate
 LEG_W, LEG_H = 50, 46
 LED_C, LED_S = ANCH["led"]["c"], 64
 FS_C, FS_S = ANCH["footswitch"]["c"], 112
 OB_KNOB = 64
-OB_CX = OUT_X + 70
-OB_CY = (100, 218, 336, 454)
-OB_NOTE_X = OUT_X + 220
+OB_CX = OUT_X + 78
+OB_CY = tuple(PED_Y + 78 + 112 * i for i in range(4))
+OB_NOTE_X = OUT_X + 228
 
 
 def font(path, size):
@@ -218,8 +231,8 @@ def knob_strip(size, frames=127, sweep=300.0, skirt=0.41, white=False, tip=0.50)
         s0 = skirt
         spike = [pt(big * s0 * 0.50, big * 0.064), pt(big * s0 * 0.98, big * 0.050), pt(big * tip, big * 0.011), pt(big * tip, -big * 0.011),
                  pt(big * s0 * 0.98, -big * 0.050), pt(big * s0 * 0.50, -big * 0.064)]
-        dd.polygon(spike, fill=(16, 16, 18, 255), outline=(98, 98, 104, 235))
-        dd.line([pt(big * s0 * 0.62, -big * 0.016), pt(big * (tip - 0.02), -big * 0.005)], fill=(130, 130, 138, 210), width=int(SS * 1.3))
+        dd.polygon(spike, fill=(244, 244, 240, 255), outline=(20, 20, 22, 235))
+        dd.line([pt(big * s0 * 0.62, -big * 0.016), pt(big * (tip - 0.02), -big * 0.005)], fill=(255, 255, 255, 220), width=int(SS * 1.3))
         if white:
             dd.line([pt(big * s0 * 0.30, 0), pt(big * s0 * 0.92, 0)], fill=(238, 238, 236, 245), width=int(SS * 1.8))
         strip.paste(downsample(im, size, size), (0, fi * size))
@@ -315,20 +328,23 @@ NOTES = (("WIDTH", ("Right oscillator phase,", "0 to 180 degrees. At 0 the", "tw
          ("BLEED", ("How much carrier and input", "leak through the multiplier.", "Default: about -40 dB.")),
          ("EXP", ("The CV jack's expression", "idea: moves the target.", "")),
          ("EXP RANGE", ("How far EXP can push,", "0 to 4 octaves.", "")))
-PILL_Y = 574
-PILLS = (("Sync", 0, 1, 852, 104, "SYNC MPC", "pill_sync"),
-         ("Carrier", 0, 2, 974, 64, "OSC", "pill_car0"), ("Carrier", 1, 2, 1042, 64, "SELF", "pill_car1"),
-         ("Filter Only", 0, 1, 1130, 128, "FILTER ONLY", "pill_fonly"))
+PILL_Y = PED_Y + PED_H - 47
+PILL_DX = OUT_X + (OUT_W - 440) // 2 - 830             # the bottom row's positions were laid out for a panel at x 830
+PILLS = tuple((p, i, n, x + PILL_DX, w_, t, img) for p, i, n, x, w_, t, img in (
+    ("Sync", 0, 1, 852, 104, "SYNC MPC", "pill_sync"),
+    ("Carrier", 0, 2, 974, 64, "OSC", "pill_car0"), ("Carrier", 1, 2, 1042, 64, "SELF", "pill_car1"),
+    ("Filter Only", 0, 1, 1130, 128, "FILTER ONLY", "pill_fonly")))
 TGT = (("EXP Target", 0, 3, OB_NOTE_X, 62, "OSC", "pill_tgt0"), ("EXP Target", 1, 3, OB_NOTE_X + 68, 72, "FILTER", "pill_tgt1"),
        ("EXP Target", 2, 3, OB_NOTE_X + 146, 62, "BOTH", "pill_tgt2"))
-TGT_Y = OB_CY[2] + 30
+TGT_Y = OB_CY[2] + 28
 
 
 def draw_outboard(im):
-    rounded_box(im, OUT_X, PED_Y, OUT_W, PED_H, OUT_TOP, OUT_BOT, OUT_LINE, radius=22)
+    lay_panel(im)
+    rounded_box(im, OUT_X, PED_Y, OUT_W, PED_H, OUT_TOP, OUT_BOT, OUT_LINE, radius=22, shadow=False)
     d = ImageDraw.Draw(im, "RGBA")
-    tracked(d, (OUT_X + OUT_W / 2, 40), "OURS: OUTSIDE THE BOX", font(FONT_SEMI, 17), rgba(OUT_LINE), track=4)
-    d.line([(OUT_X + 30, 58), (OUT_X + OUT_W - 30, 58)], fill=rgba(OUT_LINE, 90), width=1)
+    tracked(d, (OUT_X + OUT_W / 2, PED_Y + 19), "OURS: OUTSIDE THE BOX", font(FONT_SEMI, 17), rgba(OUT_LINE), track=4)
+    d.line([(OUT_X + 30, PED_Y + 35), (OUT_X + OUT_W - 30, PED_Y + 35)], fill=rgba(OUT_LINE, 90), width=1)
     lab = font(FONT_SEMI, 21)
     tiny = font(FONT_MED, 14)
     for cy, (nm, lines) in zip(OB_CY, NOTES):
@@ -337,18 +353,35 @@ def draw_outboard(im):
             if cy == OB_CY[2] and j >= 2:
                 continue
             d.text((OB_NOTE_X, cy - 28 + j * 19), t, font=tiny, fill=rgba(OUT_LINE, 200))
-    d.line([(OB_NOTE_X - 14, 80), (OB_NOTE_X - 14, 540)], fill=rgba(OUT_LINE, 50), width=1)
+    d.line([(OB_NOTE_X - 14, PED_Y + 56), (OB_NOTE_X - 14, PILL_Y - 38)], fill=rgba(OUT_LINE, 50), width=1)
     tracked(d, (OB_NOTE_X + 104, TGT_Y - 10), "EXP TARGET", tiny, rgba(OUT_LINE, 200), track=2)
-    d.line([(OUT_X + 30, 548), (OUT_X + OUT_W - 30, 548)], fill=rgba(OUT_LINE, 60), width=1)
-    tracked(d, (904, PILL_Y - 10), "LO RANGE: NOTES", tiny, rgba(OUT_LINE, 200), track=1.4)
-    tracked(d, (1040, PILL_Y - 10), "CARRIER", tiny, rgba(OUT_LINE, 200), track=2)
-    tracked(d, (1194, PILL_Y - 10), "NO MULTIPLIER", tiny, rgba(OUT_LINE, 200), track=1.4)
+    d.line([(OUT_X + 30, PILL_Y - 26), (OUT_X + OUT_W - 30, PILL_Y - 26)], fill=rgba(OUT_LINE, 60), width=1)
+    tracked(d, (904 + PILL_DX, PILL_Y - 10), "LO RANGE: NOTES", tiny, rgba(OUT_LINE, 200), track=1.4)
+    tracked(d, (1040 + PILL_DX, PILL_Y - 10), "CARRIER", tiny, rgba(OUT_LINE, 200), track=2)
+    tracked(d, (1194 + PILL_DX, PILL_Y - 10), "NO MULTIPLIER", tiny, rgba(OUT_LINE, 200), track=1.4)
+
+
+def lay_panel(im):
+    """The panel lying on the desk: a tight contact shadow and a wider soft one, thrown right and down like the
+    pedal's (the key light is up and to the left)."""
+    m = Image.new("L", (OUT_W, PED_H), 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, OUT_W - 1, PED_H - 1], radius=22, fill=255)
+    for dx, dy, blur, alpha in ((2, 3, 2.5, 150), (7, 10, 13, 115)):
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        sh.paste((18, 10, 4, alpha), (OUT_X + dx, PED_Y + dy), m)
+        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(blur)))
+
+
+def plate_image(name):
+    im = Image.open(os.path.join(CHASSIS, name)).convert("RGBA")
+    if im.size != (W, HT):
+        sys.exit("make_skin: chassis/%s is %s, the page is %dx%d" % (name, im.size, W, HT))
+    return im
 
 
 def draw_pedal_tab():
-    im = Image.open(os.path.join(CHASSIS, "pedal.png")).convert("RGBA")
-    if im.size != (W, HT):
-        sys.exit("make_skin: chassis/pedal.png is %s, the page is %dx%d" % (im.size, W, HT))
+    im = plate_image("desk.png")                     # render_pedal.py --desk, lit like the pedal
+    im.alpha_composite(plate_image("pedal.png"))
     draw_outboard(im)
     return im
 
@@ -362,7 +395,7 @@ def knob_w(param, cx, cy, size, strip, frames, mode, col, vcol):
     wd = dict(kind="knob", param=param, cx=cx, cy=cy, size=size, strip=strip, frames=frames, mode=mode, col=col, vcol=vcol, pw=PW)
     ox, oy = cx - size // 2, cy - size // 2
     if mode == "right":
-        vx = size // 2 + 62
+        vx = size // 2 + 55
         wd.update(kx=0, ky=0, vx=vx, vy=size // 2 - VAL_H // 2, cw=vx + PW, ch=size, ox=ox, oy=oy)
     elif mode == "face":
         vy_abs = FREQ_PILL_Y - VAL_H // 2
@@ -445,7 +478,7 @@ def build_tui(widgets, cell_defs):
     for k_, v_ in defs:
         uniq[k_] = v_
     tabs = [obj(("version", 1), ("tabName", "PEDAL"), ("fnKeyIndex", 0), ("fnKeySubIndex", 0),
-                ("componentDefinition", component_definition([], ch, "ff1c1816", bg_image="bg_pedal.png")),
+                ("componentDefinition", component_definition([], ch, "ff5e4330", bg_image="bg_pedal.png")),
                 ("qlinkBoundsData", pedal_qrects())),
             obj(("version", 1), ("tabName", "BENT"), ("fnKeyIndex", 1), ("fnKeySubIndex", 0),
                 ("componentDefinition", component_definition([], bchildren, "ff1c1816", bg_image="bg_bent.png")),
